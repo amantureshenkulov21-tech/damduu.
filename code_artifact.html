@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Даамдуу — жана чекит | Тез тамактануу</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            green: '#0b4d2c',
+                            greenDark: '#06331c',
+                            greenLight: '#147a46',
+                            orange: '#ff7a00',
+                            yellow: '#ffc700',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .animate-slide-in { animation: slideInRight 0.3s ease-out forwards; }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+        .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        #snow-container { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+        .snowflake { position: absolute; top: -10px; color: rgba(255, 255, 255, 0.85); user-select: none; animation: fall linear infinite; }
+        @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col">
+    <div id="snow-container"></div>
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-brand-green text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-2.5 shrink-0">
+                <div class="w-10 h-10 bg-brand-orange rounded-xl flex items-center justify-center font-black text-brand-yellow">Д</div>
+                <div class="leading-tight">
+                    <div class="text-base sm:text-xl font-black">Даамдуу</div>
+                    <div class="text-[10px] sm:text-xs font-semibold text-brand-yellow uppercase">жана чекит</div>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="snow-toggle" onclick="toggleSnow()" title="Карды өчүрүү/күйгүзүү" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+                    <i class="fa-solid fa-snowflake"></i>
+                </button>
+                <button onclick="openCart()" class="relative flex items-center gap-2 bg-brand-orange hover:bg-orange-500 text-white font-bold px-4 py-2 rounded-full shadow">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cart-total-header" class="text-xs sm:text-sm font-extrabold">0 сом</span>
+                    <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 bg-brand-yellow text-brand-greenDark text-xs font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="bg-brand-greenDark text-white py-10 sm:py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div class="max-w-xl text-center lg:text-left">
+                <h1 class="text-3xl sm:text-5xl font-black mb-3">Ысык, даамдуу жана <span class="text-brand-yellow">тез жеткирүү!</span></h1>
+                <p class="text-emerald-100 text-sm sm:text-base mb-5">QR-кодду сканерлеңиз, чекти Telegram-ботка жөнөтүңүз, ырасталганда статус сайтка түшөт.</p>
+                <a href="#menu" class="inline-flex items-center gap-2 bg-brand-orange hover:bg-orange-500 text-white font-bold px-6 py-3 rounded-full">
+                    <span>Менюну көрүү</span><i class="fa-solid fa-arrow-down"></i>
+                </a>
+            </div>
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80"
+                 onerror="this.src='https://placehold.co/800x500/0b4d2c/ffc700?text=Даамдуу'"
+                 alt="Бургер" class="w-full max-w-md h-56 sm:h-72 object-cover rounded-3xl border-4 border-white/15 shadow-2xl">
+        </div>
+    </section>
+
+    <!-- Menu -->
+    <main id="menu" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <h2 class="text-2xl sm:text-3xl font-black text-brand-greenDark">Биздин меню</h2>
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
+        </div>
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </main>
+
+    <!-- Cart Drawer -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCart()" class="absolute inset-0 bg-black/60"></div>
+        <div class="absolute inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col animate-slide-in">
+            <div class="px-6 py-4 bg-brand-green text-white flex items-center justify-between">
+                <h3 class="text-xl font-black">Менин себетим</h3>
+                <button onclick="closeCart()" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+            <div class="p-5 bg-stone-50 border-t space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold">Жалпы сумма:</span>
+                    <span id="cart-total" class="text-2xl font-black text-brand-green">0 сом</span>
+                </div>
+                <button id="order-btn" onclick="openPaymentModal()" class="w-full bg-brand-orange hover:bg-orange-500 disabled:bg-stone-300 text-white font-black py-3.5 rounded-2xl">
+                    Буйрутма берүү
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3">
+        <div onclick="closePaymentModal()" class="absolute inset-0 bg-black/75"></div>
+        <div class="relative bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-pop-in max-h-[95vh] flex flex-col">
+            <div class="px-5 py-4 bg-brand-greenDark text-white flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-black">Төлөм (ELQR / Telegram-бот)</h3>
+                <button onclick="closePaymentModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-center">
+                    <div class="text-xs font-bold text-emerald-700">Буйрутма <span id="payment-order-num">#0000</span></div>
+                    <div class="flex items-center justify-center gap-3 mt-1">
+                        <div id="payment-total-amount" class="text-2xl sm:text-3xl font-black text-brand-greenDark">0 сом</div>
+                        <button onclick="copyAmount()" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">Көчүрүү</button>
+                    </div>
+                </div>
+
+                <div class="bg-stone-900 text-white rounded-3xl p-4 text-center">
+                    <div class="bg-white rounded-2xl p-3 max-w-[260px] mx-auto">
+                        <img src="photo_2026-12-21_09-40-04.jpg" alt="ELQR QR код" class="w-full h-auto rounded-xl object-contain">
+                    </div>
+                    <div class="mt-3 flex items-center justify-center gap-2 text-xs text-stone-300">
+                        <span>+996 (500) 243 366</span>
+                        <button onclick="copyPhone()" class="bg-white/15 px-2 py-1 rounded text-[11px] font-bold">Көчүрүү</button>
+                    </div>
+                </div>
+
+                <button onclick="sendReceiptToTelegram()" class="w-full bg-[#0088cc] hover:bg-[#0077b5] text-white font-black py-3.5 rounded-2xl shadow flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-telegram text-xl"></i>
+                    <span>Чекти Telegram-ботка жөнөтүү</span>
+                </button>
+
+                <div class="border border-stone-200 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-stone-600">Сайттагы статус:</span>
+                        <span id="order-status-badge" class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Күтүүдө</span>
+                    </div>
+                    <button onclick="checkPaymentStatus()" class="w-full bg-brand-green hover:bg-brand-greenLight text-white font-bold py-2.5 rounded-xl text-sm">
+                        Төлөм статусун текшерүү
+                    </button>
+                    <p id="status-hint" class="text-[11px] text-stone-500 leading-relaxed">
+                        Эскертүү: BOT_API_URL сервери кошулмайынча, жалган «Оплачено» чыкпайт.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // Өз ботуңуздун username'ин жана сервердин API дарегин ушул жерге коюңуз
+        const TG_BOT_USERNAME = 'daamduu_check_bot';
+       const BOT_API_URL = 'https://long-truth-64c8.amantureshenkulov21.workers.dev/api/status';
+    
+
+        const categories = ['Баары', 'Бургерлер', 'Комбо', 'Снэктер', 'Суусундуктар', 'Десерттер'];
+        const products = [
+            { id: 1, name: 'Гранд Чизбургер', category: 'Бургерлер', price: 220, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80' },
+            { id: 2, name: 'Даамдуу Чикен Бургер', category: 'Бургерлер', price: 190, image: 'https://images.unsplash.com/photo-1615297928064-24977384d0da?auto=format&fit=crop&w=600&q=80' },
+            { id: 3, name: 'Биг Спешиал Комбо', category: 'Комбо', price: 385, image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=600&q=80' },
+            { id: 4, name: 'Картошка Фри (Чоң)', category: 'Снэктер', price: 120, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80' },
+            { id: 5, name: 'Муздак Кола (0.5л)', category: 'Суусундуктар', price: 85, image: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80' },
+            { id: 6, name: 'Карамель Балмуздак', category: 'Десерттер', price: 110, image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80' }
+        ];
+
+        let activeCategory = 'Баары';
+        let cart = [];
+        let currentOrderNum = 1000;
+        let snowEnabled = true;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderProducts();
+            updateCartUI();
+            initSnow();
+        });
+
+        function initSnow() {
+            const c = document.getElementById('snow-container');
+            c.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const f = document.createElement('div');
+                f.className = 'snowflake';
+                f.textContent = '❄';
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                f.style.animationDuration = (Math.random() * 6 + 6) + 's';
+                f.style.animationDelay = Math.random() * 5 + 's';
+                c.appendChild(f);
+            }
+        }
+
+        function toggleSnow() {
+            snowEnabled = !snowEnabled;
+            document.getElementById('snow-container').style.display = snowEnabled ? 'block' : 'none';
+            showToast(snowEnabled ? 'Кар жаашы күйгүзүлдү' : 'Кар жаашы өчүрүлдү');
+        }
+
+        function renderCategories() {
+            const el = document.getElementById('category-tabs');
+            el.innerHTML = categories.map(cat => `
+                <button onclick="filterCategory('${cat}')" class="whitespace-nowrap px-4 py-2 rounded-full font-bold text-sm ${cat === activeCategory ? 'bg-brand-green text-white' : 'bg-white border border-stone-200 text-stone-700'}">${cat}</button>
+            `).join('');
+        }
+
+        function filterCategory(cat) { activeCategory = cat; renderCategories(); renderProducts(); }
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const list = activeCategory === 'Баары' ? products : products.filter(p => p.category === activeCategory);
+            grid.innerHTML = list.map(p => `
+                <article class="bg-white rounded-3xl border border-stone-100 overflow-hidden shadow-sm flex flex-col">
+                    <img src="${p.image}" onerror="this.src='https://placehold.co/600x400/0b4d2c/ffc700?text=Food'" alt="${p.name}" class="h-48 w-full object-cover">
+                    <div class="p-4 flex-1 flex flex-col">
+                        <h3 class="font-extrabold text-lg mb-2">${p.name}</h3>
+                        <div class="mt-auto flex items-center justify-between pt-3 border-t border-stone-100">
+                            <span class="text-xl font-black text-brand-green">${p.price} сом</span>
+                            <button onclick="addToCart(${p.id})" class="bg-brand-orange hover:bg-orange-500 text-white font-bold text-sm px-4 py-2 rounded-xl">+ Кошуу</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const item = cart.find(x => x.id === id);
+            if (item) item.qty += 1; else cart.push({ ...p, qty: 1 });
+            updateCartUI();
+            showToast(`«${p.name}» себетке кошулду`);
+        }
+
+        function updateQty(id, d) {
+            const item = cart.find(x => x.id === id);
+            if (!item) return;
+            item.qty += d;
+            if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+            updateCartUI();
+        }
+
+        function getTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
+        function getCount() { return cart.reduce((s, i) => s + i.qty, 0); }
+
+        function updateCartUI() {
+            const total = getTotal();
+            document.getElementById('cart-count-badge').textContent = getCount();
+            document.getElementById('cart-total-header').textContent = `${total} сом`;
+            document.getElementById('cart-total').textContent = `${total} сом`;
+            document.getElementById('order-btn').disabled = cart.length === 0;
+            const box = document.getElementById('cart-items');
+            box.innerHTML = cart.length === 0
+                ? '<p class="text-center text-stone-400 py-12 font-semibold">Себетиңиз бош</p>'
+                : cart.map(i => `
+                    <div class="flex items-center justify-between bg-stone-50 p-3 rounded-2xl border">
+                        <div>
+                            <div class="font-bold text-sm">${i.name}</div>
+                            <div class="text-brand-green font-extrabold text-sm">${i.price * i.qty} сом</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateQty(${i.id},-1)" class="w-7 h-7 rounded-lg bg-white border font-bold">-</button>
+                            <span class="font-black text-sm">${i.qty}</span>
+                            <button onclick="updateQty(${i.id},1)" class="w-7 h-7 rounded-lg bg-brand-green text-white font-bold">+</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function openCart() { document.getElementById('cart-overlay').classList.remove('hidden'); }
+        function closeCart() { document.getElementById('cart-overlay').classList.add('hidden'); }
+
+        function openPaymentModal() {
+            if (cart.length === 0) return;
+            currentOrderNum = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('payment-order-num').textContent = `#${currentOrderNum}`;
+            document.getElementById('payment-total-amount').textContent = `${getTotal()} сом`;
+            const badge = document.getElementById('order-status-badge');
+            badge.textContent = 'Күтүүдө';
+            badge.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+            closeCart();
+            const m = document.getElementById('payment-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closePaymentModal() {
+            const m = document.getElementById('payment-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function copyAmount() { navigator.clipboard.writeText(String(getTotal())).then(() => showToast('Сумма көчүрүлдү')); }
+        function copyPhone() { navigator.clipboard.writeText('+996500243366').then(() => showToast('Номер көчүрүлдү')); }
+
+        function sendReceiptToTelegram() {
+            const items = cart.map(i => `${i.name} x${i.qty} (${i.price * i.qty} сом)`).join(', ');
+            const text = `Буйрутма #${currentOrderNum} | Сумма: ${getTotal()} сом | ${items} | Чекти тиркеп жатам`;
+            const url = `https://t.me/${TG_BOT_USERNAME}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+            showToast('Telegram-бот ачылууда. Чекти жөнөтүңүз.');
+        }
+
+        async function checkPaymentStatus() {
+            const hint = document.getElementById('status-hint');
+            const badge = document.getElementById('order-status-badge');
+            if (!BOT_API_URL) {
+                hint.textContent = 'BOT_API_URL кошула элек. Боттон ырасталгандан кийин сервер аркылуу гана «Оплачено» чыгат.';
+                showToast('Сервер (BOT_API_URL) кошула элек');
+                return;
+            }
+            try {
+                const res = await fetch(`${BOT_API_URL}?order=${currentOrderNum}`);
+                const data = await res.json();
+                if (data.status === 'paid') {
+                    badge.textContent = 'Оплачено / Төлөндү';
+                    badge.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+                    hint.textContent = 'Төлөм бот аркылуу ырасталды.';
+                    cart = [];
+                    updateCartUI();
+                } else {
+                    badge.textContent = 'Күтүүдө';
+                    hint.textContent = 'Төлөм али ырастала элек.';
+                }
+            } catch {
+                hint.textContent = 'Серверге байланышуу мүмкүн болгон жок.';
+            }
+        }
+
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = 'bg-brand-greenDark text-white px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-semibold';
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+    </script>
+</body>
+</html>
